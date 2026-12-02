@@ -1,5 +1,7 @@
 package org.example.controller;
 
+import org.springframework.web.servlet.ModelAndView;
+
 import javax.servlet.http.HttpServletRequest;
 
 /**
@@ -11,20 +13,19 @@ public final class Mensajes {
     }
 
     /**
-     * Prepara el mensaje en la petición. El reenvío a la página lo hace
-     * el FrontController con el nombre de vista que devuelve este método.
+     * Creamos la vista de la clase "Mensajes" con sus datos.
      *
-     * @param request petición actual
-     * @param tipo    "info" o "error"
-     * @param titulo  título del mensaje
-     * @param texto   texto explicativo
-     * @return el nombre de la vista de mensajes ("mensaje")
+     * @param tipo
+     * @param titulo
+     * @param texto
+     * @return
      */
-    public static String mostrar(HttpServletRequest request,
-                                 String tipo, String titulo, String texto) {
-        request.setAttribute("tipo", tipo);
-        request.setAttribute("titulo", titulo);
-        request.setAttribute("texto", texto);
-        return "mensaje";
+
+    public static ModelAndView mostrar(String tipo, String titulo, String texto){
+        ModelAndView mv = new ModelAndView("mensaje");
+        mv.addObject("tipo", tipo);
+        mv.addObject("titulo", titulo);
+        mv.addObject("texto", texto);
+        return mv;
     }
 }

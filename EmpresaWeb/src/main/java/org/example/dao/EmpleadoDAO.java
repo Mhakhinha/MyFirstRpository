@@ -2,6 +2,7 @@ package org.example.dao;
 
 import org.example.conexion.Conexion;
 import org.example.model.Empleado;
+import org.springframework.stereotype.Repository;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -9,10 +10,12 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
+import org.springframework.stereotype.Repository;
 
 /**
  * Usamos esta clase para el acceso a los datos de la tabla empleados
  */
+@Repository
 public class EmpleadoDAO {
 
     /**

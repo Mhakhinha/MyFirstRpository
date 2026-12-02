@@ -4,9 +4,12 @@ import org.example.dao.EmpleadoDAO;
 import org.example.dao.NominaDAO;
 import org.example.model.Empleado;
 import org.example.model.Nomina;
+import org.springframework.stereotype.Service;
 
 import java.sql.SQLException;
 import java.util.List;
+
+@Service
 
 /**
  * Usamos esta clase para reunir la lógica de negocio (patrón Service Layer).
@@ -17,8 +20,20 @@ import java.util.List;
 public class EmpleadoService {
 
     // acceso a los datos de las tablas empleados y nominas
-    private final EmpleadoDAO empleadoDAO = new EmpleadoDAO();
-    private final NominaDAO nominaDAO = new NominaDAO();
+    private final EmpleadoDAO empleadoDAO;
+    private final NominaDAO nominaDAO;
+
+    /**
+     * Con este constructor Spring nos da los DAO ya creados. So ez
+     *
+     * @param empleadoDAO
+     * @param nominaDAO
+     */
+
+    public EmpleadoService(EmpleadoDAO empleadoDAO, NominaDAO nominaDAO) {
+        this.empleadoDAO = empleadoDAO;
+        this.nominaDAO = nominaDAO;
+    }
 
     /**
      * Obtiene todos los empleados ordenados por nombre

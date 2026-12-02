@@ -9,10 +9,12 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
+import org.springframework.stereotype.Repository;
 
 /**
  * Esta clase da el acceso a los datos de la tabla nominas
  */
+@Repository
 public class NominaDAO {
 
     /**
