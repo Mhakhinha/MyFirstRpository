@@ -25,7 +25,11 @@ public class ApiErrorHandler {
      */
     @ExceptionHandler(NegocioException.class)
     public ResponseEntity<ApiError> negocio(NegocioException e) {
-        HttpStatus estado = "info".equals(e.getTipo()) ? HttpStatus.NOT_FOUND : HttpStatus.BAD_REQUEST;
+        HttpStatus estado = switch (e.getTipo()) {
+            case "info" -> HttpStatus.NOT_FOUND;
+            case "conflicto" -> HttpStatus.CONFLICT;
+            default -> HttpStatus.BAD_REQUEST;
+        };
         return ResponseEntity.status(estado)
                 .body(new ApiError(estado.value(), e.getTitulo(), e.getMessage()));
     }

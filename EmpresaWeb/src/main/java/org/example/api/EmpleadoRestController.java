@@ -1,13 +1,17 @@
 package org.example.api;
 
+import org.example.api.dto.EmpleadoCrearRequest;
 import org.example.api.dto.EmpleadoRequest;
 import org.example.api.dto.SalarioDTO;
 import org.example.model.Empleado;
 import org.example.model.Nomina;
 import org.example.service.EmpleadoService;
 import org.example.service.NegocioException;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
+import java.net.URI;
 import java.sql.SQLException;
 import java.util.List;
 
@@ -77,6 +81,26 @@ public class EmpleadoRestController {
     }
 
     /**
+     * POST /api/empleados : crea un empleado nuevo
+     *
+     * @param request datos del empleado en el cuerpo (JSON)
+     * @return devuelve 201 Created con el sueldo y la dirección del nuevo recurso en la cabecera Location
+     * @throws NegocioException si los datos no son válidos (400) o el DNI ya existe (409)
+     * @throws SQLException     nos saldrá si en algún momento falla la consulta SQL
+     */
+    @PostMapping
+    public ResponseEntity<SalarioDTO> crear(@RequestBody EmpleadoCrearRequest request)
+            throws NegocioException, SQLException {
+        double sueldo = servicio.crear(request.dni(), request.nombre(), request.sexo(),
+                request.categoria(), request.anyos());
+        String dni = request.dni().trim().toUpperCase();
+        URI ubicacion = ServletUriComponentsBuilder.fromCurrentRequest()
+                .path("/{dni}").buildAndExpand(dni).toUri();
+        return ResponseEntity.created(ubicacion)
+                .body(new SalarioDTO(dni, request.nombre().trim(), sueldo));
+    }
+
+    /**
      * PUT /api/empleados/{dni} : modifica un empleado y recalcula su sueldo
      *
      * @param dni     DNI que viaja en la URL
@@ -91,6 +115,20 @@ public class EmpleadoRestController {
         double sueldo = servicio.modificar(dni, request.nombre(), request.sexo(),
                 request.categoria(), request.anyos());
         return new SalarioDTO(dni.trim().toUpperCase(), request.nombre().trim(), sueldo);
+    }
+
+    /**
+     * DELETE /api/empleados/{dni} : elimina un empleado y su nómina
+     *
+     * @param dni DNI que viaja en la URL
+     * @return devuelve 204 No Content, sin cuerpo
+     * @throws NegocioException si no existe (404)
+     * @throws SQLException     nos saldrá si en algún momento falla la consulta SQL
+     */
+    @DeleteMapping("/{dni}")
+    public ResponseEntity<Void> eliminar(@PathVariable String dni) throws NegocioException, SQLException {
+        servicio.eliminar(dni);
+        return ResponseEntity.noContent().build();
     }
 
     /** Convierte un parámetro que no llegó (null) en cadena vacía, que el DAO ignora */

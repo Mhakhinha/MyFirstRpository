@@ -115,6 +115,33 @@ public class EmpleadoService {
     }
 
     /**
+     * Crea un empleado nuevo y calcula su nómina
+     *
+     * @param dni       DNI del empleado nuevo
+     * @param nombre    el nombre
+     * @param sexo      "M" o "F"
+     * @param categoria la categoría (de 1 a 6)
+     * @param anyos     los años trabajados (de 0 a 70)
+     * @return devuelve el sueldo calculado
+     * @throws NegocioException si los datos no son válidos o el DNI ya existe
+     * @throws SQLException     nos saldrá si en algún momento falla la consulta SQL
+     */
+    public double crear(String dni, String nombre, String sexo,
+                        int categoria, int anyos) throws NegocioException, SQLException {
+        String dniLimpio = normalizarDni(dni);
+        if (empleadoDAO.obtener(dniLimpio) != null) {
+            throw new NegocioException("conflicto", "DNI duplicado",
+                    "Ya existe un empleado con el DNI " + dniLimpio + ".");
+        }
+        validar(nombre, sexo, categoria, anyos);
+
+        empleadoDAO.insertar(new Empleado(nombre.trim(), dniLimpio, sexo, categoria, anyos));
+        double sueldo = Nomina.calcularSueldo(categoria, anyos);
+        nominaDAO.insertar(new Nomina(dniLimpio, sueldo));
+        return sueldo;
+    }
+
+    /**
      * Versión para formularios: convierte a número la categoría y los años
      * (que llegan como texto) y llama a la otra versión de modificar
      *
@@ -149,7 +176,7 @@ public class EmpleadoService {
      * @param nombre    el nombre nuevo
      * @param sexo      "M" o "F"
      * @param categoria la categoría nueva (de 1 a 6)
-     * @param anyos     los años trabajados
+     * @param anyos     los años trabajados (de 0 a 70)
      * @return devuelve el sueldo nuevo
      * @throws NegocioException si los datos no son válidos o el empleado no existe
      * @throws SQLException     nos saldrá si en algún momento falla la consulta SQL
@@ -162,14 +189,7 @@ public class EmpleadoService {
             throw new NegocioException("info", "Empleado no encontrado",
                     "El empleado que intentas modificar no existe.");
         }
-        if (nombre == null || nombre.isBlank() || !("M".equals(sexo) || "F".equals(sexo))) {
-            throw new NegocioException("error", "Datos no válidos",
-                    "El nombre es obligatorio y el sexo debe ser M o F.");
-        }
-        if (categoria < 1 || categoria > 6 || anyos < 0 || anyos > 70) {
-            throw new NegocioException("error", "Datos no válidos",
-                    "La categoría debe estar entre 1 y 6 y los años entre 0 y 70.");
-        }
+        validar(nombre, sexo, categoria, anyos);
 
         // 1. se actualiza el empleado
         empleadoDAO.actualizar(new Empleado(nombre.trim(), dniLimpio, sexo, categoria, anyos));
@@ -183,6 +203,39 @@ public class EmpleadoService {
             nominaDAO.actualizar(nomina);
         }
         return sueldo;
+    }
+
+    /**
+     * Elimina un empleado. Primero se borra su nómina porque la tabla nominas depende de empleados
+     *
+     * @param dni DNI del empleado
+     * @throws NegocioException si el empleado no existe
+     * @throws SQLException     nos saldrá si en algún momento falla la consulta SQL
+     */
+    public void eliminar(String dni) throws NegocioException, SQLException {
+        Empleado empleado = obtenerEmpleado(dni);   // lanza el error si no existe
+        nominaDAO.eliminar(empleado.getDni());
+        empleadoDAO.eliminar(empleado.getDni());
+    }
+
+    /**
+     * Comprueba que los datos de un empleado sean válidos
+     *
+     * @param nombre    el nombre
+     * @param sexo      "M" o "F"
+     * @param categoria la categoría (de 1 a 6)
+     * @param anyos     los años trabajados (de 0 a 70)
+     * @throws NegocioException si algún dato no es válido
+     */
+    private void validar(String nombre, String sexo, int categoria, int anyos) throws NegocioException {
+        if (nombre == null || nombre.isBlank() || !("M".equals(sexo) || "F".equals(sexo))) {
+            throw new NegocioException("error", "Datos no válidos",
+                    "El nombre es obligatorio y el sexo debe ser M o F.");
+        }
+        if (categoria < 1 || categoria > 6 || anyos < 0 || anyos > 70) {
+            throw new NegocioException("error", "Datos no válidos",
+                    "La categoría debe estar entre 1 y 6 y los años entre 0 y 70.");
+        }
     }
 
     /**
