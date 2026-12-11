@@ -9,14 +9,14 @@ import org.springframework.stereotype.Service;
 import java.sql.SQLException;
 import java.util.List;
 
-@Service
-
 /**
  * Usamos esta clase para reunir la lógica de negocio (patrón Service Layer).
  * Aquí se validan los datos, se normaliza el DNI y se recalcula la nómina,
- * y así los comandos no necesitan saber que existen dos DAO distintos.
- * No usa HttpServletRequest, por lo que no depende del servidor web.
+ * y así los controladores (los de las páginas y los de la API REST) no necesitan
+ * saber que existen dos DAO distintos.
+ * No depende del servidor web: no usa HttpServletRequest.
  */
+@Service
 public class EmpleadoService {
 
     // acceso a los datos de las tablas empleados y nominas
@@ -24,12 +24,11 @@ public class EmpleadoService {
     private final NominaDAO nominaDAO;
 
     /**
-     * Con este constructor Spring nos da los DAO ya creados. So ez
+     * Con este constructor Spring nos entrega los DAO ya creados (inyección de dependencias)
      *
-     * @param empleadoDAO
-     * @param nominaDAO
+     * @param empleadoDAO acceso a los datos de la tabla empleados
+     * @param nominaDAO   acceso a los datos de la tabla nominas
      */
-
     public EmpleadoService(EmpleadoDAO empleadoDAO, NominaDAO nominaDAO) {
         this.empleadoDAO = empleadoDAO;
         this.nominaDAO = nominaDAO;
@@ -97,8 +96,27 @@ public class EmpleadoService {
     }
 
     /**
-     * Valida los datos del formulario, actualiza el empleado y recalcula su nómina.
-     * El sueldo no se edita: se calcula a partir de la categoría y los años trabajados
+     * Obtiene la nómina de un empleado que ya hemos consultado. A diferencia de obtenerNomina,
+     * aquí es un error que no la tenga
+     *
+     * @param empleado empleado del que queremos la nómina
+     * @return devuelve la nómina
+     * @throws NegocioException si el empleado no tiene nómina registrada
+     * @throws SQLException     nos saldrá si en algún momento falla la consulta SQL
+     */
+    public Nomina obtenerNominaDe(Empleado empleado) throws NegocioException, SQLException {
+        Nomina nomina = nominaDAO.obtener(empleado.getDni());
+        if (nomina == null) {
+            throw new NegocioException("info", "Sin nómina",
+                    "El empleado " + empleado.getNombre() + " con DNI " + empleado.getDni()
+                            + " no tiene una nómina registrada.");
+        }
+        return nomina;
+    }
+
+    /**
+     * Versión para formularios: convierte a número la categoría y los años
+     * (que llegan como texto) y llama a la otra versión de modificar
      *
      * @param dni          DNI del empleado
      * @param nombre       el nombre nuevo
@@ -106,26 +124,11 @@ public class EmpleadoService {
      * @param categoriaTxt la categoría nueva, como texto (de 1 a 6)
      * @param anyosTxt     los años trabajados, como texto
      * @return devuelve el sueldo nuevo
-     * @throws NegocioException si los datos no son válidos o el empleado no existe
+     * @throws NegocioException si los números no son válidos, los datos no son válidos o el empleado no existe
      * @throws SQLException     nos saldrá si en algún momento falla la consulta SQL
      */
     public double modificar(String dni, String nombre, String sexo,
                             String categoriaTxt, String anyosTxt) throws NegocioException, SQLException {
-
-        // 1. se comprueba que el empleado existe
-        String dniLimpio = normalizarDni(dni);
-        if (empleadoDAO.obtener(dniLimpio) == null) {
-            throw new NegocioException("info", "Empleado no encontrado",
-                    "El empleado que intentas modificar no existe.");
-        }
-
-        // 2. se validan el nombre y el sexo
-        if (nombre == null || nombre.isBlank() || !("M".equals(sexo) || "F".equals(sexo))) {
-            throw new NegocioException("error", "Datos no válidos",
-                    "El nombre es obligatorio y el sexo debe ser M o F.");
-        }
-
-        // 3. se convierten a número la categoría y los años, y se comprueban sus rangos
         int categoria;
         int anyos;
         try {
@@ -134,15 +137,44 @@ public class EmpleadoService {
         } catch (NumberFormatException | NullPointerException e) {
             throw numerosNoValidos();
         }
-        if (categoria < 1 || categoria > 6 || anyos < 0) {
+        return modificar(dni, nombre, sexo, categoria, anyos);
+    }
+
+    /**
+     * Valida los datos, actualiza el empleado y recalcula su nómina.
+     * El sueldo no se edita: se calcula a partir de la categoría y los años trabajados.
+     * Lo usan tanto las páginas web como la API REST
+     *
+     * @param dni       DNI del empleado
+     * @param nombre    el nombre nuevo
+     * @param sexo      "M" o "F"
+     * @param categoria la categoría nueva (de 1 a 6)
+     * @param anyos     los años trabajados
+     * @return devuelve el sueldo nuevo
+     * @throws NegocioException si los datos no son válidos o el empleado no existe
+     * @throws SQLException     nos saldrá si en algún momento falla la consulta SQL
+     */
+    public double modificar(String dni, String nombre, String sexo,
+                            int categoria, int anyos) throws NegocioException, SQLException {
+
+        String dniLimpio = normalizarDni(dni);
+        if (empleadoDAO.obtener(dniLimpio) == null) {
+            throw new NegocioException("info", "Empleado no encontrado",
+                    "El empleado que intentas modificar no existe.");
+        }
+        if (nombre == null || nombre.isBlank() || !("M".equals(sexo) || "F".equals(sexo))) {
             throw new NegocioException("error", "Datos no válidos",
-                    "La categoría debe estar entre 1 y 6 y los años no pueden ser negativos.");
+                    "El nombre es obligatorio y el sexo debe ser M o F.");
+        }
+        if (categoria < 1 || categoria > 6 || anyos < 0 || anyos > 70) {
+            throw new NegocioException("error", "Datos no válidos",
+                    "La categoría debe estar entre 1 y 6 y los años entre 0 y 70.");
         }
 
-        // 4. se actualiza el empleado
+        // 1. se actualiza el empleado
         empleadoDAO.actualizar(new Empleado(nombre.trim(), dniLimpio, sexo, categoria, anyos));
 
-        // 5. se recalcula el sueldo y se actualiza (o se crea) la nómina
+        // 2. se recalcula el sueldo y se actualiza (o se crea) la nómina
         double sueldo = Nomina.calcularSueldo(categoria, anyos);
         Nomina nomina = new Nomina(dniLimpio, sueldo);
         if (nominaDAO.obtener(dniLimpio) == null) {

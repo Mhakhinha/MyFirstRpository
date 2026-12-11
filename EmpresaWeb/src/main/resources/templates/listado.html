@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Listado de empleados</title>
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+</head>
+<body>
+<h1>Listado de empleados</h1>
+<table>
+    <tr>
+        <th>DNI</th><th>Nombre</th><th>Sexo</th><th>Categoría</th><th>Años</th><th></th>
+    </tr>
+    <tr th:each="e : ${empleados}">
+        <td th:text="${e.dni}"></td>
+        <td th:text="${e.nombre}"></td>
+        <td th:text="${e.sexo}"></td>
+        <td th:text="${e.categoria}"></td>
+        <td th:text="${e.anyos}"></td>
+        <td><a th:href="@{/empleados/editar(dni=${e.dni})}">Editar</a></td>
+    </tr>
+</table>
+<p><a th:href="@{/}">Volver al inicio</a></p>
+</body>
+</html>

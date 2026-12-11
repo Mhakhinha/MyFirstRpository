@@ -1,6 +1,6 @@
 package org.example.dao;
 
-import org.example.conexion.Conexion;
+import javax.sql.DataSource;
 import org.example.model.Empleado;
 import org.springframework.stereotype.Repository;
 
@@ -19,6 +19,19 @@ import org.springframework.stereotype.Repository;
 public class EmpleadoDAO {
 
     /**
+     * Con este pool de conexiones que crea Springboot a partir de nuestro
+     * application.properties remplazamos la clase de conexion.
+     * Nuestra conexion a la base de datos es como si no se parara ya que
+     * cuando se para guarda el estado para seguir como estaba.
+     */
+    private final DataSource dataSource;
+
+    public EmpleadoDAO(DataSource dataSource) {
+        this.dataSource = dataSource;
+    }
+
+
+    /**
      * Con esto obtenemos todos los empleados ordenados por nombre.
      *
      * @return devuelve la lista de empleados (si no hay ninguno la devuelve vacía)
@@ -28,7 +41,7 @@ public class EmpleadoDAO {
         String sql = "SELECT nombre, dni, sexo, categoria, anyos FROM empleados ORDER BY nombre";
         List<Empleado> empleados = new ArrayList<>();
 
-        try (Connection con = Conexion.getConexion();
+        try (Connection con = dataSource.getConnection();
              PreparedStatement ps = con.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
 
@@ -49,7 +62,7 @@ public class EmpleadoDAO {
     public Empleado obtener(String dni) throws SQLException {
         String sql = "SELECT nombre, dni, sexo, categoria, anyos FROM empleados WHERE dni = ?";
 
-        try (Connection con = Conexion.getConexion();
+        try (Connection con = dataSource.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
 
             ps.setString(1, dni);
@@ -105,7 +118,7 @@ public class EmpleadoDAO {
 
         List<Empleado> empleados = new ArrayList<>();
 
-        try (Connection con = Conexion.getConexion();
+        try (Connection con = dataSource.getConnection();
              PreparedStatement ps = con.prepareStatement(sql.toString())) {
 
             for (int i = 0; i < parametros.size(); i++) {
@@ -129,7 +142,7 @@ public class EmpleadoDAO {
     public void insertar(Empleado e) throws SQLException {
         String sql = "INSERT INTO empleados (dni, nombre, sexo, categoria, anyos) VALUES (?, ?, ?, ?, ?)";
 
-        try (Connection con = Conexion.getConexion();
+        try (Connection con = dataSource.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
 
             ps.setString(1, e.getDni());
@@ -150,7 +163,7 @@ public class EmpleadoDAO {
     public void actualizar(Empleado e) throws SQLException {
         String sql = "UPDATE empleados SET nombre = ?, sexo = ?, categoria = ?, anyos = ? WHERE dni = ?";
 
-        try (Connection con = Conexion.getConexion();
+        try (Connection con = dataSource.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
 
             ps.setString(1, e.getNombre());
@@ -173,7 +186,7 @@ public class EmpleadoDAO {
     public void eliminar(String dni) throws SQLException {
         String sql = "DELETE FROM empleados WHERE dni = ?";
 
-        try (Connection con = Conexion.getConexion();
+        try (Connection con = dataSource.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
 
             ps.setString(1, dni);

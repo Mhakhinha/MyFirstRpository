@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Editar empleado</title>
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+</head>
+<body>
+<h1>Editar empleado</h1>
+<form th:action="@{/empleados/guardar}" method="post">
+    <input type="hidden" name="dni" th:value="${empleado.dni}">
+    <p><strong>DNI:</strong> <span th:text="${empleado.dni}"></span></p>
+    <label>Nombre <input type="text" name="nombre" th:value="${empleado.nombre}"></label><br>
+    <label>Sexo
+        <select name="sexo">
+            <option value="M" th:selected="${empleado.sexo == 'M'}">M</option>
+            <option value="F" th:selected="${empleado.sexo == 'F'}">F</option>
+        </select>
+    </label><br>
+    <label>Categoría
+        <select name="categoria">
+            <option th:each="c : ${#numbers.sequence(1, 6)}"
+                    th:value="${c}" th:text="${c}"
+                    th:selected="${c == empleado.categoria}"></option>
+        </select>
+    </label><br>
+    <label>Años <input type="number" name="anyos" min="0" th:value="${empleado.anyos}"></label><br>
+    <button type="submit">Guardar</button>
+</form>
+<p><a th:href="@{/empleados}">Cancelar</a></p>
+</body>
+</html>

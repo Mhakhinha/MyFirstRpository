@@ -2,7 +2,7 @@ package org.example.controller;
 
 import org.springframework.web.servlet.ModelAndView;
 
-import javax.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequest;
 
 /**
  * Usamos esta clase para mostrar mensajes de información o de error

@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Consultar salario</title>
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+</head>
+<body>
+<h1>Consultar salario</h1>
+<form th:action="@{/salario/consulta}" method="post">
+    <label>DNI <input type="text" name="dni" required></label>
+    <button type="submit">Consultar</button>
+</form>
+<p><a th:href="@{/}">Volver al inicio</a></p>
+</body>
+</html>

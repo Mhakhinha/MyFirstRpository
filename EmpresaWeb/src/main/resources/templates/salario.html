@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Salario</title>
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+</head>
+<body>
+<h1>Salario del empleado</h1>
+<p><strong>Nombre:</strong> <span th:text="${empleado.nombre}"></span></p>
+<p><strong>DNI:</strong> <span th:text="${empleado.dni}"></span></p>
+<p><strong>Sueldo:</strong>
+    <span th:text="${#numbers.formatDecimal(nomina.sueldo, 1, 'POINT', 2, 'COMMA')}"></span> €</p>
+<p><a th:href="@{/salario}">Otra consulta</a> | <a th:href="@{/}">Inicio</a></p>
+</body>
+</html>

@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Buscar empleados</title>
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+</head>
+<body>
+<h1>Buscar empleados</h1>
+<form th:action="@{/empleados/resultados}" method="post">
+    <label>Nombre <input type="text" name="nombre"></label><br>
+    <label>DNI <input type="text" name="dni"></label><br>
+    <label>Sexo
+        <select name="sexo">
+            <option value="">Cualquiera</option>
+            <option value="M">M</option>
+            <option value="F">F</option>
+        </select>
+    </label><br>
+    <label>Categoría <input type="text" name="categoria"></label><br>
+    <label>Años <input type="text" name="anyos"></label><br>
+    <button type="submit">Buscar</button>
+</form>
+<p><a th:href="@{/}">Volver al inicio</a></p>
+</body>
+</html>
