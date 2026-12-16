@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Iniciar sesión</title>
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+</head>
+<body>
+<header>
+    <h1>Gestión de nóminas</h1>
+</header>
+
+<main class="login">
+    <h2>Iniciar sesión</h2>
+
+    <div class="mensaje error" th:if="${param.error}">Usuario o contraseña incorrectos.</div>
+    <div class="mensaje info" th:if="${param.logout}">Has cerrado la sesión.</div>
+
+    <form th:action="@{/login}" method="post">
+        <label>Usuario
+            <input type="text" name="username" required autofocus>
+        </label>
+        <label>Contraseña
+            <input type="password" name="password" required>
+        </label>
+        <button type="submit" class="boton">Entrar</button>
+    </form>
+</main>
+</body>
+</html>
